@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Palette · random color generator</title>
+  <meta name="description" content="Generate beautiful random color palettes. Click a swatch to copy its hex code." />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎨</text></svg>" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+  <script>
+    // Reveal instantly for returning visitors (avoids a gate flash).
+    try { if (localStorage.getItem("palette_access") === "1") document.documentElement.classList.add("unlocked"); } catch (e) {}
+  </script>
+</head>
+<body>
+  <div class="gate" id="gate" aria-hidden="false">
+    <form class="gate-box" id="gate-form" autocomplete="off">
+      <div class="gate-mark" aria-hidden="true">🎨</div>
+      <h1 class="gate-title">palette<span class="dot">.</span></h1>
+      <p class="gate-sub">Enter the password to continue</p>
+      <input
+        class="gate-input"
+        id="gate-input"
+        type="password"
+        name="palette-password"
+        placeholder="Password"
+        aria-label="Password"
+        autocomplete="current-password"
+        autofocus
+      />
+      <button class="gate-submit" type="submit">Unlock</button>
+      <p class="gate-error" id="gate-error" role="alert" aria-live="polite"></p>
+    </form>
+  </div>
+
+  <main class="palette" id="palette" aria-label="Color palette">
+    <!-- swatches injected by JS -->
+  </main>
+
+  <header class="topbar">
+    <h1 class="logo">palette<span class="dot">.</span></h1>
+    <p class="tagline" id="tagline">Tap <kbd>space</kbd> for a new mood</p>
+  </header>
+
+  <div class="controls">
+    <button class="generate" id="generate" aria-label="Generate new palette">
+      <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M4 4v6h6" /><path d="M20 20v-6h-6" />
+        <path d="M20 9a8 8 0 0 0-14.3-3.3L4 7" /><path d="M4 15a8 8 0 0 0 14.3 3.3L20 17" />
+      </svg>
+      <span>New palette</span>
+    </button>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="gate.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>

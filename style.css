@@ -1,0 +1,354 @@
+:root {
+  --bar-w: 1px;
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+html, body { height: 100%; }
+
+body {
+  font-family: "Space Grotesk", system-ui, sans-serif;
+  background: #0b0b0f;
+  color: #fff;
+  overflow: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ---------- Palette ---------- */
+.palette {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  flex-direction: row;
+}
+
+.swatch {
+  flex: 1 1 0;
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  cursor: pointer;
+  border: none;
+  outline: none;
+  overflow: hidden;
+  transition: flex-grow 0.5s var(--ease);
+  /* entrance animation */
+  animation: rise 0.55s var(--ease) backwards;
+}
+
+@keyframes rise {
+  from { transform: translateY(100%); opacity: 0; }
+  to   { transform: translateY(0);    opacity: 1; }
+}
+
+.swatch:hover { flex-grow: 1.35; }
+
+/* The label block at the bottom of each swatch */
+.swatch .info {
+  position: relative;
+  z-index: 2;
+  padding: 0 0 14vh;
+  text-align: center;
+  transform: translateY(8px);
+  opacity: 0;
+  transition: opacity 0.35s var(--ease), transform 0.35s var(--ease);
+  pointer-events: none;
+}
+
+.swatch:hover .info,
+.swatch:focus-visible .info { opacity: 1; transform: translateY(0); }
+
+@media (hover: none) {
+  .swatch .info { opacity: 1; transform: none; }
+}
+
+.swatch .hex {
+  font-family: "Space Mono", monospace;
+  font-weight: 700;
+  font-size: clamp(0.95rem, 1.7vw, 1.4rem);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  display: block;
+  padding: 8px 14px;
+  border-radius: 999px;
+  backdrop-filter: blur(4px);
+  transition: transform 0.2s var(--ease), background 0.2s;
+}
+
+.swatch:hover .hex {
+  background: rgba(255, 255, 255, 0.14);
+}
+
+.swatch .name {
+  display: block;
+  margin-top: 10px;
+  font-size: 0.72rem;
+  font-weight: 500;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  opacity: 0.65;
+}
+
+/* copy hint icon, top of swatch */
+.swatch .copy-hint {
+  position: absolute;
+  top: 18px;
+  left: 50%;
+  transform: translate(-50%, -6px);
+  z-index: 2;
+  font-size: 0.62rem;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.16);
+  backdrop-filter: blur(4px);
+  opacity: 0;
+  transition: opacity 0.3s var(--ease), transform 0.3s var(--ease);
+  pointer-events: none;
+}
+.swatch:hover .copy-hint { opacity: 1; transform: translate(-50%, 0); }
+
+/* flash on copy */
+.swatch.copied::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: rgba(255, 255, 255, 0.55);
+  animation: flash 0.5s var(--ease) forwards;
+  pointer-events: none;
+  z-index: 1;
+}
+@keyframes flash { from { opacity: 1; } to { opacity: 0; } }
+
+/* ---------- Top bar ---------- */
+.topbar {
+  position: fixed;
+  top: 0; left: 0; right: 0;
+  z-index: 10;
+  display: flex;
+  align-items: baseline;
+  gap: 18px;
+  padding: 26px 32px;
+  pointer-events: none;
+  mix-blend-mode: difference;
+}
+
+.logo {
+  font-size: 1.5rem;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  color: #fff;
+}
+.logo .dot { color: #fff; animation: blink 1.6s steps(2) infinite; }
+@keyframes blink { 50% { opacity: 0.2; } }
+
+.tagline {
+  font-size: 0.85rem;
+  color: #fff;
+  opacity: 0.85;
+}
+.tagline kbd {
+  font-family: "Space Mono", monospace;
+  font-size: 0.72rem;
+  padding: 2px 7px;
+  border: 1px solid rgba(255,255,255,0.5);
+  border-radius: 6px;
+  margin: 0 2px;
+}
+
+/* ---------- Controls ---------- */
+.controls {
+  position: fixed;
+  bottom: 34px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 10;
+}
+
+.generate {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-family: inherit;
+  font-size: 1rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  color: #0b0b0f;
+  background: #fff;
+  border: none;
+  border-radius: 999px;
+  padding: 15px 26px;
+  cursor: pointer;
+  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.35);
+  transition: transform 0.25s var(--ease), box-shadow 0.25s var(--ease);
+}
+.generate:hover {
+  transform: translateY(-3px) scale(1.03);
+  box-shadow: 0 18px 50px rgba(0, 0, 0, 0.45);
+}
+.generate:active { transform: translateY(0) scale(0.98); }
+.generate svg { transition: transform 0.6s var(--ease); }
+.generate:hover svg { transform: rotate(-180deg); }
+
+/* ---------- Toast ---------- */
+.toast {
+  position: fixed;
+  bottom: 104px;
+  left: 50%;
+  transform: translate(-50%, 12px);
+  z-index: 20;
+  font-family: "Space Mono", monospace;
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: #0b0b0f;
+  background: #fff;
+  padding: 11px 20px;
+  border-radius: 999px;
+  box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.3s var(--ease), transform 0.3s var(--ease);
+}
+.toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+/* ---------- Responsive: stack on small screens ---------- */
+@media (max-width: 640px) {
+  .palette { flex-direction: column; }
+  .swatch { align-items: center; justify-content: center; }
+  .swatch:hover { flex-grow: 1; }
+  .swatch .info { padding: 0; transform: none; opacity: 1; }
+  .swatch .copy-hint { display: none; }
+  .topbar { flex-direction: column; gap: 4px; padding: 18px 22px; }
+}
+
+/* ---------- Password gate ---------- */
+.gate {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  background: #0b0b0f;
+  /* soft animated color wash so the lock screen isn't lifeless */
+  background-image:
+    radial-gradient(60vw 60vw at 18% 22%, rgba(124, 92, 255, 0.22), transparent 60%),
+    radial-gradient(55vw 55vw at 82% 78%, rgba(255, 92, 138, 0.20), transparent 60%),
+    radial-gradient(50vw 50vw at 70% 18%, rgba(46, 196, 182, 0.16), transparent 60%);
+  animation: gate-drift 16s ease-in-out infinite alternate;
+}
+@keyframes gate-drift {
+  from { background-position: 0% 0%, 100% 100%, 100% 0%; }
+  to   { background-position: 12% 8%, 88% 92%, 80% 10%; }
+}
+
+/* Returning visitors: gate removed, content visible */
+html.unlocked .gate { display: none; }
+
+/* Lock the content until unlocked (defensive — gate also covers it) */
+html:not(.unlocked) body { overflow: hidden; }
+
+.gate-box {
+  width: 100%;
+  max-width: 360px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  padding: 38px 32px 32px;
+  border-radius: 22px;
+  background: rgba(20, 20, 28, 0.72);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  backdrop-filter: blur(18px) saturate(140%);
+  box-shadow: 0 30px 80px rgba(0, 0, 0, 0.55);
+  animation: gate-pop 0.5s var(--ease) backwards;
+}
+@keyframes gate-pop {
+  from { transform: translateY(14px) scale(0.98); opacity: 0; }
+  to   { transform: none; opacity: 1; }
+}
+
+.gate-mark {
+  font-size: 2.4rem;
+  line-height: 1;
+  margin-bottom: 16px;
+  filter: drop-shadow(0 6px 18px rgba(0, 0, 0, 0.4));
+}
+
+.gate-title {
+  font-size: 1.7rem;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  color: #fff;
+}
+.gate-title .dot { color: #7c5cff; }
+
+.gate-sub {
+  margin-top: 6px;
+  margin-bottom: 22px;
+  font-size: 0.9rem;
+  color: rgba(255, 255, 255, 0.6);
+}
+
+.gate-input {
+  width: 100%;
+  font-family: "Space Mono", monospace;
+  font-size: 1rem;
+  color: #fff;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1.5px solid rgba(255, 255, 255, 0.14);
+  border-radius: 12px;
+  padding: 13px 16px;
+  outline: none;
+  transition: border-color 0.2s var(--ease), background 0.2s;
+}
+.gate-input::placeholder { color: rgba(255, 255, 255, 0.35); }
+.gate-input:focus {
+  border-color: #7c5cff;
+  background: rgba(255, 255, 255, 0.09);
+}
+
+.gate-submit {
+  width: 100%;
+  margin-top: 12px;
+  font-family: inherit;
+  font-size: 1rem;
+  font-weight: 600;
+  color: #0b0b0f;
+  background: #fff;
+  border: none;
+  border-radius: 12px;
+  padding: 13px 16px;
+  cursor: pointer;
+  transition: transform 0.2s var(--ease), opacity 0.2s;
+}
+.gate-submit:hover { transform: translateY(-2px); }
+.gate-submit:active { transform: translateY(0) scale(0.98); }
+
+.gate-error {
+  min-height: 1.2em;
+  margin-top: 14px;
+  font-size: 0.84rem;
+  color: #ff8fa3;
+  opacity: 0;
+  transition: opacity 0.2s var(--ease);
+}
+.gate-error.show { opacity: 1; }
+
+/* shake on wrong password */
+.gate-box.shake { animation: shake 0.4s var(--ease); }
+@keyframes shake {
+  10%, 90% { transform: translateX(-2px); }
+  20%, 80% { transform: translateX(4px); }
+  30%, 50%, 70% { transform: translateX(-8px); }
+  40%, 60% { transform: translateX(8px); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::after { animation: none !important; transition: none !important; }
+}

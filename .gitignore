@@ -1,0 +1,7 @@
+.vercel
+.DS_Store
+node_modules
+
+# local-only tooling (machine-specific paths, not part of the app)
+.claude/
+server.py
